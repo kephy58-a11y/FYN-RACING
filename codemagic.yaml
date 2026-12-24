@@ -1,0 +1,27 @@
+workflows:
+  apex-racing-android:
+    name: Apex Racing 3D - Android APK
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      flutter: stable
+      node: 22
+    scripts:
+      - name: Generate Android platform project if missing
+        script: |
+          if [ ! -f android/app/build.gradle ] && [ ! -f android/app/build.gradle.kts ]; then
+            flutter create --platforms=android --org com.apexracing .
+          fi
+      - name: Build offline 3D game assets
+        script: |
+          chmod +x tool/build_game.sh
+          ./tool/build_game.sh
+      - name: Get Flutter packages
+        script: flutter pub get
+      - name: Analyze Flutter source
+        script: flutter analyze
+      - name: Build release APK
+        script: flutter build apk --release
+    artifacts:
+      - build/app/outputs/flutter-apk/app-release.apk
+      - build/**/outputs/**/*.aab
